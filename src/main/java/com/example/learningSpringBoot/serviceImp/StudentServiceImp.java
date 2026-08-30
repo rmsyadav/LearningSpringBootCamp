@@ -4,6 +4,7 @@ import com.example.learningSpringBoot.dto.StudentRequestDTO;
 import com.example.learningSpringBoot.dto.StudentResponseDTO;
 import com.example.learningSpringBoot.dto.StudentUpdateDTO;
 import com.example.learningSpringBoot.entity.StudentEntity;
+import com.example.learningSpringBoot.service.NotificationService;
 import com.example.learningSpringBoot.exception.DuplicateResourceException;
 import com.example.learningSpringBoot.exception.ResourceNotFoundException;
 import com.example.learningSpringBoot.mapper.StudentMapper;
@@ -21,6 +22,7 @@ public class StudentServiceImp implements StudentService {
 
     private final StudentRepository studentRepository;
     private final StudentMapper studentMapper;
+    private final NotificationService notificationService;
 
     @Override
     public List<StudentResponseDTO> getAllStudents() {
@@ -38,12 +40,14 @@ public class StudentServiceImp implements StudentService {
         return studentMapper.toStudentResponseDTO(student);
     }
 
+    @Override
     public StudentResponseDTO createStudent(StudentRequestDTO studentRequestDTO) {
         if (studentRepository.countByEmail(studentRequestDTO.getEmail()) > 0) {
                     throw new DuplicateResourceException("Student with email '" + studentRequestDTO.getEmail() + "' already exists");
         }
         StudentEntity studentEntity = studentMapper.toStudentEntity(studentRequestDTO);
         StudentEntity savedStudent = studentRepository.save(studentEntity);
+        notificationService.sendStudentCreatedMessage(studentRequestDTO.getName());
         return studentMapper.toStudentResponseDTO(savedStudent);
     }
     @Override
