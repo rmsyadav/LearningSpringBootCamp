@@ -12,7 +12,7 @@ public class EmailNotificationServiceImp implements NotificationService {
     @Value("${notification.message}")
     private String message;
 
-    @Override
+                                    @Override
     public void sendStudentCreatedMessage(String studentName) {
         System.out.println(message + studentName);
     }
